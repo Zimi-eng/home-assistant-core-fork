@@ -145,23 +145,6 @@ ZIMI_LED_MODE_MAP = {
     custom_clusters.ZimiSenoaCluster.Enums.LEDModeEnum.kAmbient: "auto_adjust",
 }
 ZIMI_LED_MODE_MAP_REVERSE = {v: k for k, v in ZIMI_LED_MODE_MAP.items()}
-# Zimi white tone: how much white is blended into a button's LED color, 0-100 %. A
-# button's own tone is a select in steps, as it also offers the device default (null).
-ZIMI_WHITE_TONE_STEPS = {tone: str(tone) for tone in range(0, 101, 10)}
-# A button's own setting; null ("device_default") means the device-wide one applies
-ZIMI_BUTTON_COLORS = ZIMI_COLORS | {None: "device_default"}
-ZIMI_BUTTON_COLORS_REVERSE = {v: k for k, v in ZIMI_BUTTON_COLORS.items()}
-ZIMI_BUTTON_OFF_COLORS = ZIMI_OFF_COLORS | {None: "device_default"}
-ZIMI_BUTTON_OFF_COLORS_REVERSE = {v: k for k, v in ZIMI_BUTTON_OFF_COLORS.items()}
-ZIMI_BUTTON_WHITE_TONES = ZIMI_WHITE_TONE_STEPS | {None: "device_default"}
-ZIMI_BUTTON_WHITE_TONES_REVERSE = {v: k for k, v in ZIMI_BUTTON_WHITE_TONES.items()}
-
-
-def _zimi_button_white_tone(value: int | None) -> str | None:
-    """Map a button's own white tone to its nearest step; null is the device default."""
-    if value is None:
-        return "device_default"
-    return ZIMI_WHITE_TONE_STEPS.get(int(value / 10 + 0.5) * 10)
 
 
 type SelectCluster = (
@@ -971,7 +954,7 @@ DISCOVERY_SCHEMAS = [
         entity_description=MatterSelectEntityDescription(
             key="ZimiSenoaOnColor",
             entity_category=EntityCategory.CONFIG,
-            translation_key="all_buttons_led_on_color",
+            translation_key="led_on_color",
             options=list(ZIMI_COLORS.values()),
             device_to_ha=ZIMI_COLORS.get,
             ha_to_device=ZIMI_COLORS_REVERSE.get,
@@ -985,7 +968,7 @@ DISCOVERY_SCHEMAS = [
         entity_description=MatterSelectEntityDescription(
             key="ZimiSenoaOffColor",
             entity_category=EntityCategory.CONFIG,
-            translation_key="all_buttons_led_off_color",
+            translation_key="led_off_color",
             options=list(ZIMI_OFF_COLORS.values()),
             device_to_ha=ZIMI_OFF_COLORS.get,
             ha_to_device=ZIMI_OFF_COLORS_REVERSE.get,
@@ -994,68 +977,5 @@ DISCOVERY_SCHEMAS = [
         required_attributes=(custom_clusters.ZimiSenoaCluster.Attributes.OffColor,),
         vendor_id=(ZIMI_VENDOR_ID,),
         product_id=ZIMI_SWITCH_PRODUCT_IDS,
-    ),
-    MatterDiscoverySchema(
-        platform=Platform.SELECT,
-        entity_description=MatterSelectEntityDescription(
-            key="ZimiSwitchOnColor",
-            entity_category=EntityCategory.CONFIG,
-            translation_key="led_on_color",
-            options=list(ZIMI_BUTTON_COLORS.values()),
-            device_to_ha=ZIMI_BUTTON_COLORS.get,
-            ha_to_device=ZIMI_BUTTON_COLORS_REVERSE.get,
-        ),
-        entity_class=MatterAttributeSelectEntity,
-        required_attributes=(custom_clusters.ZimiSwitchCluster.Attributes.OnColor,),
-        vendor_id=(ZIMI_VENDOR_ID,),
-        # null: the device-wide setting applies
-        allow_none_value=True,
-    ),
-    MatterDiscoverySchema(
-        platform=Platform.SELECT,
-        entity_description=MatterSelectEntityDescription(
-            key="ZimiSwitchOnSoftTone",
-            entity_category=EntityCategory.CONFIG,
-            translation_key="led_on_white_tone",
-            options=list(ZIMI_BUTTON_WHITE_TONES.values()),
-            device_to_ha=_zimi_button_white_tone,
-            ha_to_device=ZIMI_BUTTON_WHITE_TONES_REVERSE.get,
-        ),
-        entity_class=MatterAttributeSelectEntity,
-        required_attributes=(custom_clusters.ZimiSwitchCluster.Attributes.OnSoftTone,),
-        vendor_id=(ZIMI_VENDOR_ID,),
-        allow_none_value=True,
-    ),
-    MatterDiscoverySchema(
-        platform=Platform.SELECT,
-        entity_description=MatterSelectEntityDescription(
-            key="ZimiSwitchOffColor",
-            entity_category=EntityCategory.CONFIG,
-            translation_key="led_off_color",
-            options=list(ZIMI_BUTTON_OFF_COLORS.values()),
-            device_to_ha=ZIMI_BUTTON_OFF_COLORS.get,
-            ha_to_device=ZIMI_BUTTON_OFF_COLORS_REVERSE.get,
-        ),
-        entity_class=MatterAttributeSelectEntity,
-        required_attributes=(custom_clusters.ZimiSwitchCluster.Attributes.OffColor,),
-        vendor_id=(ZIMI_VENDOR_ID,),
-        product_id=ZIMI_SWITCH_PRODUCT_IDS,
-        allow_none_value=True,
-    ),
-    MatterDiscoverySchema(
-        platform=Platform.SELECT,
-        entity_description=MatterSelectEntityDescription(
-            key="ZimiSwitchOffSoftTone",
-            entity_category=EntityCategory.CONFIG,
-            translation_key="led_off_white_tone",
-            options=list(ZIMI_BUTTON_WHITE_TONES.values()),
-            device_to_ha=_zimi_button_white_tone,
-            ha_to_device=ZIMI_BUTTON_WHITE_TONES_REVERSE.get,
-        ),
-        entity_class=MatterAttributeSelectEntity,
-        required_attributes=(custom_clusters.ZimiSwitchCluster.Attributes.OffSoftTone,),
-        vendor_id=(ZIMI_VENDOR_ID,),
-        product_id=ZIMI_SWITCH_PRODUCT_IDS,
-        allow_none_value=True,
     ),
 ]

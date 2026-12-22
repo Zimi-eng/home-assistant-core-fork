@@ -1179,12 +1179,12 @@ async def test_aqara_presence_fp400(
             id="led_brightness_idle",
         ),
         pytest.param(
-            "number.smsw6_all_buttons_led_off_white_tone",
+            "number.smsw6_led_off_white_tone",
             0,
             custom_clusters.ZimiSenoaCluster.Attributes.OffSoftTone,
             "3",
             43,
-            id="all_buttons_led_off_white_tone",
+            id="led_off_white_tone",
         ),
         pytest.param(
             "number.smsw6_top_left_auto_off_time",
